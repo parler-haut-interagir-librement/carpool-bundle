@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=188450f226c70ff007ab9732d5fddfa33b572ef5e9012842968004ab843f294c -->
+<!-- phil-dev source-sha256=d0f32a8508bee355d01fc18a429593fd0a1274215d90c44e033e166c1b84a854 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,34 @@
 Tous les changements notables de `phil/carpool-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.2.0-alpha - 2026-12-29
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
+0.1](doc/fr/installation.md#mise-à-niveau-depuis-01). Sur PostgreSQL, il n'y a rien à exécuter.
+
+### Corrigé
+
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/carpool.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
+- L'effacement des données d'un membre supprime aussi une demande que le conducteur refuse pendant l'effacement : elle
+  restait, avec l'identifiant du membre, dans un rapport qui la disait supprimée.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, les évènements `Fall` et `fall` sont deux : enregistrer le second échouait, et ses trajets, ses
+  demandes et sa liste d'attente se lisaient dans le premier ; ces colonnes ne fixaient aucune collation, si bien
+  qu'elles ignoraient la casse et les accents. `BinaryKeysListener` leur donne `utf8mb4_bin`.
+- Refuse `phil/notifications-bundle` avant la 0.9.0-alpha, sa dernière version de sécurité, quand il est installé ;
+  les versions antérieures ne sont plus acceptées.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/notifications-bundle` 0.9, la version mineure qui sort avec lui, et
+  aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-26
 
